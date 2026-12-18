@@ -1,0 +1,441 @@
+-- Blossom's Script | Squabble City
+-- Tap title to open/close | Drag to move
+
+local Players           = game:GetService("Players")
+local RunService        = game:GetService("RunService")
+local UserInputService  = game:GetService("UserInputService")
+local TweenService      = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local LP  = Players.LocalPlayer
+local PG  = LP:WaitForChild("PlayerGui")
+local Char = LP.Character or LP.CharacterAdded:Wait()
+local HRP  = Char:WaitForChild("HumanoidRootPart")
+local Hum  = Char:WaitForChild("Humanoid")
+
+local function fireMK(a)
+    pcall(function()
+        ReplicatedStorage:WaitForChild("events"):WaitForChild("MainKeys"):FireServer(a)
+    end)
+end
+
+local function fireVC(v, s)
+    pcall(function()
+        ReplicatedStorage:WaitForChild("events"):WaitForChild("ValueChange"):FireServer(v, s)
+    end)
+end
+
+if PG:FindFirstChild("BlossomsScript") then
+    PG:FindFirstChild("BlossomsScript"):Destroy()
+end
+
+local SG = Instance.new("ScreenGui")
+SG.Name           = "BlossomsScript"
+SG.ResetOnSpawn   = false
+SG.IgnoreGuiInset = true
+SG.Parent         = PG
+
+local MF = Instance.new("Frame", SG)
+MF.Size             = UDim2.new(0, 210, 0, 34)
+MF.Position         = UDim2.new(0, 20, 0, 60)
+MF.BackgroundColor3 = Color3.fromRGB(20, 12, 28)
+MF.BorderSizePixel  = 0
+MF.ClipsDescendants = true
+Instance.new("UICorner", MF).CornerRadius = UDim.new(0, 10)
+local mstroke = Instance.new("UIStroke", MF)
+mstroke.Color     = Color3.fromRGB(215, 95, 155)
+mstroke.Thickness = 1.6
+
+local TB = Instance.new("Frame", MF)
+TB.Size             = UDim2.new(1, 0, 0, 34)
+TB.BackgroundColor3 = Color3.fromRGB(180, 50, 120)
+TB.BorderSizePixel  = 0
+TB.ZIndex           = 2
+Instance.new("UICorner", TB).CornerRadius = UDim.new(0, 10)
+
+local TFill = Instance.new("Frame", TB)
+TFill.Size             = UDim2.new(1, 0, 0, 10)
+TFill.Position         = UDim2.new(0, 0, 1, -10)
+TFill.BackgroundColor3 = Color3.fromRGB(180, 50, 120)
+TFill.BorderSizePixel  = 0
+TFill.ZIndex           = 2
+
+local TL = Instance.new("TextLabel", TB)
+TL.Size                   = UDim2.new(1, -34, 1, 0)
+TL.Position               = UDim2.new(0, 10, 0, 0)
+TL.BackgroundTransparency = 1
+TL.Text                   = "Blossom's Script"
+TL.TextColor3             = Color3.fromRGB(255, 255, 255)
+TL.TextSize               = 12
+TL.Font                   = Enum.Font.GothamBold
+TL.TextXAlignment         = Enum.TextXAlignment.Left
+TL.ZIndex                 = 3
+
+local ARW = Instance.new("TextLabel", TB)
+ARW.Size                   = UDim2.new(0, 22, 1, 0)
+ARW.Position               = UDim2.new(1, -26, 0, 0)
+ARW.BackgroundTransparency = 1
+ARW.Text                   = "v"
+ARW.TextColor3             = Color3.fromRGB(255, 210, 230)
+ARW.TextSize               = 12
+ARW.Font                   = Enum.Font.GothamBold
+ARW.ZIndex                 = 3
+
+local TAPBTN = Instance.new("TextButton", TB)
+TAPBTN.Size                   = UDim2.new(1, 0, 1, 0)
+TAPBTN.BackgroundTransparency = 1
+TAPBTN.Text                   = ""
+TAPBTN.ZIndex                 = 10
+
+local CF = Instance.new("Frame", MF)
+CF.Size                   = UDim2.new(1, 0, 1, -34)
+CF.Position               = UDim2.new(0, 0, 0, 34)
+CF.BackgroundTransparency = 1
+CF.BorderSizePixel        = 0
+
+local CP = Instance.new("UIPadding", CF)
+CP.PaddingLeft   = UDim.new(0, 6)
+CP.PaddingRight  = UDim.new(0, 6)
+CP.PaddingTop    = UDim.new(0, 6)
+CP.PaddingBottom = UDim.new(0, 6)
+
+local CL = Instance.new("UIListLayout", CF)
+CL.SortOrder = Enum.SortOrder.LayoutOrder
+CL.Padding   = UDim.new(0, 4)
+
+local SROW = Instance.new("Frame", CF)
+SROW.Size                   = UDim2.new(1, 0, 0, 20)
+SROW.BackgroundColor3       = Color3.fromRGB(180, 50, 120)
+SROW.BackgroundTransparency = 0.45
+SROW.BorderSizePixel        = 0
+SROW.LayoutOrder            = 999
+Instance.new("UICorner", SROW).CornerRadius = UDim.new(0, 5)
+
+local SLB = Instance.new("TextLabel", SROW)
+SLB.Size                   = UDim2.new(1, 0, 1, 0)
+SLB.BackgroundTransparency = 1
+SLB.Text                   = "All systems ready"
+SLB.TextColor3             = Color3.fromRGB(255, 218, 238)
+SLB.TextSize               = 9
+SLB.Font                   = Enum.Font.Gotham
+
+local RO = 0
+
+local function sec(t)
+    RO = RO + 1
+    local L = Instance.new("TextLabel", CF)
+    L.Size                   = UDim2.new(1, 0, 0, 13)
+    L.BackgroundTransparency = 1
+    L.Text                   = t
+    L.TextColor3             = Color3.fromRGB(215, 95, 155)
+    L.TextSize               = 9
+    L.Font                   = Enum.Font.GothamBold
+    L.TextXAlignment         = Enum.TextXAlignment.Left
+    L.LayoutOrder            = RO
+end
+
+local function tog(lbl, dsc)
+    RO = RO + 1
+    local R = Instance.new("Frame", CF)
+    R.Size             = UDim2.new(1, 0, 0, 38)
+    R.BackgroundColor3 = Color3.fromRGB(38, 22, 48)
+    R.BorderSizePixel  = 0
+    R.LayoutOrder      = RO
+    Instance.new("UICorner", R).CornerRadius = UDim.new(0, 7)
+    local rs = Instance.new("UIStroke", R)
+    rs.Color        = Color3.fromRGB(215, 95, 155)
+    rs.Transparency = 0.6
+
+    local NL = Instance.new("TextLabel", R)
+    NL.Size                   = UDim2.new(1, -50, 0, 16)
+    NL.Position               = UDim2.new(0, 8, 0, 5)
+    NL.BackgroundTransparency = 1
+    NL.Text                   = lbl
+    NL.TextColor3             = Color3.fromRGB(255, 212, 232)
+    NL.TextSize               = 10
+    NL.Font                   = Enum.Font.GothamBold
+    NL.TextXAlignment         = Enum.TextXAlignment.Left
+
+    local DL = Instance.new("TextLabel", R)
+    DL.Size                   = UDim2.new(1, -50, 0, 13)
+    DL.Position               = UDim2.new(0, 8, 0, 21)
+    DL.BackgroundTransparency = 1
+    DL.Text                   = dsc
+    DL.TextColor3             = Color3.fromRGB(158, 128, 158)
+    DL.TextSize               = 8
+    DL.Font                   = Enum.Font.Gotham
+    DL.TextXAlignment         = Enum.TextXAlignment.Left
+
+    local TRK = Instance.new("Frame", R)
+    TRK.Size             = UDim2.new(0, 32, 0, 16)
+    TRK.Position         = UDim2.new(1, -38, 0.5, -8)
+    TRK.BackgroundColor3 = Color3.fromRGB(72, 50, 80)
+    TRK.BorderSizePixel  = 0
+    Instance.new("UICorner", TRK).CornerRadius = UDim.new(1, 0)
+
+    local KNB = Instance.new("Frame", TRK)
+    KNB.Size             = UDim2.new(0, 11, 0, 11)
+    KNB.Position         = UDim2.new(0, 2, 0.5, -6)
+    KNB.BackgroundColor3 = Color3.fromRGB(180, 130, 160)
+    KNB.BorderSizePixel  = 0
+    Instance.new("UICorner", KNB).CornerRadius = UDim.new(1, 0)
+
+    local on = false
+    local tw = TweenInfo.new(0.15, Enum.EasingStyle.Quad)
+
+    local function set(v)
+        on = v
+        if v then
+            TweenService:Create(TRK, tw, {BackgroundColor3 = Color3.fromRGB(205, 60, 125)}):Play()
+            TweenService:Create(KNB, tw, {Position = UDim2.new(1, -13, 0.5, -6), BackgroundColor3 = Color3.fromRGB(255, 255, 255)}):Play()
+        else
+            TweenService:Create(TRK, tw, {BackgroundColor3 = Color3.fromRGB(72, 50, 80)}):Play()
+            TweenService:Create(KNB, tw, {Position = UDim2.new(0, 2, 0.5, -6), BackgroundColor3 = Color3.fromRGB(180, 130, 160)}):Play()
+        end
+    end
+
+    TRK.InputBegan:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+            set(not on)
+        end
+    end)
+
+    return {get = function() return on end, set = set}
+end
+
+local function btn(lbl, dsc, cb)
+    RO = RO + 1
+    local R = Instance.new("Frame", CF)
+    R.Size             = UDim2.new(1, 0, 0, 38)
+    R.BackgroundColor3 = Color3.fromRGB(38, 22, 48)
+    R.BorderSizePixel  = 0
+    R.LayoutOrder      = RO
+    Instance.new("UICorner", R).CornerRadius = UDim.new(0, 7)
+    local rs = Instance.new("UIStroke", R)
+    rs.Color        = Color3.fromRGB(215, 95, 155)
+    rs.Transparency = 0.6
+
+    local NL = Instance.new("TextLabel", R)
+    NL.Size                   = UDim2.new(1, -72, 0, 16)
+    NL.Position               = UDim2.new(0, 8, 0, 5)
+    NL.BackgroundTransparency = 1
+    NL.Text                   = lbl
+    NL.TextColor3             = Color3.fromRGB(255, 212, 232)
+    NL.TextSize               = 10
+    NL.Font                   = Enum.Font.GothamBold
+    NL.TextXAlignment         = Enum.TextXAlignment.Left
+
+    local DL = Instance.new("TextLabel", R)
+    DL.Size                   = UDim2.new(1, -72, 0, 13)
+    DL.Position               = UDim2.new(0, 8, 0, 21)
+    DL.BackgroundTransparency = 1
+    DL.Text                   = dsc
+    DL.TextColor3             = Color3.fromRGB(158, 128, 158)
+    DL.TextSize               = 8
+    DL.Font                   = Enum.Font.Gotham
+    DL.TextXAlignment         = Enum.TextXAlignment.Left
+
+    local B = Instance.new("TextButton", R)
+    B.Size             = UDim2.new(0, 50, 0, 22)
+    B.Position         = UDim2.new(1, -56, 0.5, -11)
+    B.BackgroundColor3 = Color3.fromRGB(205, 60, 125)
+    B.Text             = "Fire"
+    B.TextColor3       = Color3.fromRGB(255, 255, 255)
+    B.TextSize         = 10
+    B.Font             = Enum.Font.GothamBold
+    B.BorderSizePixel  = 0
+    Instance.new("UICorner", B).CornerRadius = UDim.new(0, 6)
+    B.MouseButton1Click:Connect(cb)
+end
+
+sec("COMBAT")
+local tPunch    = tog("Auto Punch",    "Smooth punch damage")
+local tMop      = tog("Auto Mop",      "Smooth mop damage")
+local tHeadlock = tog("Auto Headlock", "Smooth headlock damage")
+local tPush     = tog("Auto Push",     "Rapid push spam")
+local tStomp    = tog("Auto Stomp",    "Stomps grounded enemies")
+local tDrag     = tog("Auto Drag",     "Drags nearby players")
+
+sec("DEFENSE")
+local tBlock  = tog("Auto Block",  "Blocks when enemy within 20 studs")
+local tEscape = tog("Auto Escape", "Fires escape event rapidly")
+
+sec("MISC")
+btn("Infinite Health", "Rapid PvP toggle glitch", function()
+    local ev = ReplicatedStorage:FindFirstChild("events")
+    if not ev then SLB.Text = "Error: events not found" return end
+    local pvp = ev:FindFirstChild("PvpToggle")
+    if not pvp then SLB.Text = "Error: PvpToggle not found" return end
+    pcall(function() pvp:FireServer(true)  end)
+    wait(0.005)
+    pcall(function() pvp:FireServer(false) end)
+    wait(0.005)
+    pcall(function() pvp:FireServer(true)  end)
+    SLB.Text = "Infinite Health fired!"
+end)
+
+SROW.LayoutOrder = 1000
+
+local function getContentHeight()
+    return CL.AbsoluteContentSize.Y + 20
+end
+
+local open = false
+local etw = TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+
+TAPBTN.MouseButton1Click:Connect(function()
+    open = not open
+    local h = open and (34 + getContentHeight()) or 34
+    TweenService:Create(MF, etw, {Size = UDim2.new(0, 210, 0, h)}):Play()
+    ARW.Text = open and "^" or "v"
+end)
+
+local drag   = false
+local dStart = Vector3.new(0, 0, 0)
+local fStart = UDim2.new(0, 0, 0, 0)
+
+TAPBTN.InputBegan:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+        drag   = true
+        dStart = i.Position
+        fStart = MF.Position
+    end
+end)
+
+TAPBTN.InputEnded:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+        drag = false
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(i)
+    if not drag then return end
+    if i.UserInputType ~= Enum.UserInputType.MouseMovement and i.UserInputType ~= Enum.UserInputType.Touch then return end
+    local d = i.Position - dStart
+    MF.Position = UDim2.new(fStart.X.Scale, fStart.X.Offset + d.X, fStart.Y.Scale, fStart.Y.Offset + d.Y)
+end)
+
+local function loop(getFn, int, fn)
+    spawn(function()
+        while true do
+            if getFn() then pcall(fn) end
+            wait(int)
+        end
+    end)
+end
+
+-- All at 0.1s interval -- same as mop, no lag
+loop(tPunch.get, 0.1, function()
+    fireMK("Punch") fireMK("DamageTool")
+    fireMK("Punch") fireMK("DamageTool")
+    fireMK("Punch") fireMK("DamageTool")
+    fireMK("Punch") fireMK("DamageTool")
+end)
+
+loop(tMop.get, 0.1, function()
+    fireMK("Mop") fireMK("DamageTool")
+    fireMK("Mop") fireMK("DamageTool")
+    fireMK("Mop") fireMK("DamageTool")
+    fireMK("Mop") fireMK("DamageTool")
+end)
+
+loop(tHeadlock.get, 0.1, function()
+    fireMK("DamageTool") fireMK("DamageTool")
+    fireMK("DamageTool") fireMK("DamageTool")
+end)
+
+loop(tPush.get,   0.05, function() fireMK("Push") end)
+loop(tStomp.get,  1.5,  function() fireMK("Stomp") end)
+loop(tDrag.get,   0.05, function() fireMK("Drag") end)
+
+loop(tEscape.get, 0.05, function()
+    local c  = LP.Character
+    if not c then return end
+    local p  = c:FindFirstChild("Player")
+    local dm = p and p:FindFirstChild("Damages")
+    local vl = dm and dm:FindFirstChild("values")
+    local dt = vl and vl:FindFirstChild("DamageTool")
+    local es = dt and dt:FindFirstChild("Escaped")
+    if es then fireVC(es, true) end
+end)
+
+local BDIST  = 20
+local BKEY   = Enum.KeyCode.F
+local blking = false
+
+local function startBlk()
+    if not blking then
+        blking = true
+        pcall(function()
+            UserInputService.InputBegan:Fire({KeyCode=BKEY, UserInputType=Enum.UserInputType.Keyboard, UserInputState=Enum.UserInputState.Begin}, false)
+        end)
+    end
+end
+
+local function stopBlk()
+    if blking then
+        blking = false
+        pcall(function()
+            UserInputService.InputEnded:Fire({KeyCode=BKEY, UserInputType=Enum.UserInputType.Keyboard, UserInputState=Enum.UserInputState.End}, false)
+        end)
+    end
+end
+
+local lcheck = 0
+RunService.Heartbeat:Connect(function()
+    local now = tick()
+    if now - lcheck < 0.1 then return end
+    lcheck = now
+
+    local c = LP.Character
+    if c then Char = c HRP = c:FindFirstChild("HumanoidRootPart") Hum = c:FindFirstChild("Humanoid") end
+
+    if not tBlock.get() then stopBlk() return end
+    if not Hum or Hum.Health <= 0 or not HRP then stopBlk() return end
+
+    local myPos = HRP.Position
+    local count = 0
+    local near  = 999
+    for _, p in pairs(Players:GetPlayers()) do
+        if p ~= LP and p.Character then
+            local r = p.Character:FindFirstChild("HumanoidRootPart")
+            local h = p.Character:FindFirstChild("Humanoid")
+            if r and h and h.Health > 0 then
+                local dist = (r.Position - myPos).Magnitude
+                if dist <= BDIST then
+                    count = count + 1
+                    if dist < near then near = dist end
+                end
+            end
+        end
+    end
+
+    if count > 0 then
+        startBlk()
+        SLB.Text = "Blocking - " .. count .. " enemy (" .. math.floor(near) .. " studs)"
+    else
+        stopBlk()
+        SLB.Text = "Watching for enemies..."
+    end
+end)
+
+RunService.Heartbeat:Connect(function()
+    if tBlock.get() then return end
+    if tPunch.get()        then SLB.Text = "Auto Punching..."
+    elseif tMop.get()      then SLB.Text = "Auto Mopping..."
+    elseif tHeadlock.get() then SLB.Text = "Headlocking..."
+    elseif tPush.get()     then SLB.Text = "Auto Pushing..."
+    elseif tDrag.get()     then SLB.Text = "Auto Dragging..."
+    elseif tStomp.get()    then SLB.Text = "Auto Stomping..."
+    elseif tEscape.get()   then SLB.Text = "Auto Escaping..."
+    else SLB.Text = "All systems ready" end
+end)
+
+LP.CharacterAdded:Connect(function(c)
+    Char   = c
+    HRP    = c:WaitForChild("HumanoidRootPart")
+    Hum    = c:WaitForChild("Humanoid")
+    blking = false
+end)
+
+print("Blossom's Script loaded.")
